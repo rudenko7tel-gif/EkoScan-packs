@@ -171,7 +171,8 @@ def main(argv, lines):
     for c in wanted:
         meta = {'country': c, 'date': today, 'built': built, 'source': 'Open Food Facts', 'license': 'ODbL 1.0'}
         size = write(os.path.join(out, c + '.orpk'), meta, packs[c])
-        index[c] = {'date': today, 'built': built, 'count': len(packs[c]), 'size': size}
+        with_text = sum('"ingredients_text":' in v for v in packs[c].values())  # приложение говорит об этом до скачивания
+        index[c] = {'date': today, 'built': built, 'count': len(packs[c]), 'size': size, 'with_text': with_text}
         print(c, 'в наборе %d, файл %.1f МБ;' % (len(packs[c]), size / 1e6), seen[c])
         for code in sorted(packs[c])[len(packs[c]) // 2:][:2]:
             print('  пример', code, packs[c][code][:400])

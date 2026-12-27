@@ -41,7 +41,8 @@ with tempfile.TemporaryDirectory() as t:
     index = json.load(open(os.path.join(t, 'index.json'), encoding='utf-8'))
     assert index['format'] == 1 and sorted(index['packs']) == ['de', 'hr']
     assert meta['built'].startswith(meta['date'] + 'T')
-    assert index['packs']['de'] == {'date': meta['date'], 'built': meta['built'], 'count': 2, 'size': os.path.getsize(os.path.join(t, 'de.orpk'))}
+    assert index['packs']['de'] == {'date': meta['date'], 'built': meta['built'], 'count': 2, 'size': os.path.getsize(os.path.join(t, 'de.orpk')),
+                                  'with_text': sum('ingredients_text' in p for p in items.values())}
     k = items[4000000000013]
     assert k['allergens_tags'] == ['en:gluten'] and k['traces_tags'] == ['en:nuts', 'en:milk']
     assert k['nutriments'] == {'energy-kcal_100g': 480.0} and k['ingredients_text'] == 'Weizenmehl, Zucker'
