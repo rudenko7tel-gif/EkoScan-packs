@@ -9,12 +9,19 @@
   блоки: zlib от строк «штрихкод<TAB>JSON товара\\n», по возрастанию штрихкода.
 Ключи JSON — те же, что в ответе базы по штрихкоду. Числа — big-endian.
 """
-import csv, datetime, json, os, struct, sys, zlib
+import csv, datetime, json, os, re, struct, sys, zlib
 
 MAGIC, VERSION, BLOCK = b'ORPK', 1, 64 * 1024
 MAX_TEXT, MAX_INGREDIENTS = 4000, 20000
 TEXT = ('product_name', 'generic_name', 'brands', 'quantity', 'ingredients_text', 'nutrition_data_per')
-NUMBERS = ('energy-kcal_100g', 'energy-kj_100g', 'energy_100g', 'sugars_100g', 'fat_100g')
+NUMBERS = ('energy-kcal_100g', 'energy-kj_100g', 'energy_100g', 'sugars_100g', 'fat_100g',
+           'saturated-fat_100g', 'carbohydrates_100g', 'proteins_100g', 'salt_100g', 'fiber_100g')
+# из списков берётся только то, что приложение показывает
+ANALYSIS = ('en:vegan', 'en:vegetarian', 'en:non-vegan', 'en:non-vegetarian', 'en:palm-oil', 'en:palm-oil-free')
+ORGANIC = ('en:organic', 'en:eu-organic')
+DRINKS = ('en:beverages',)
+ADDITIVE = re.compile(r'en:e\d{3,4}[a-z]{0,3}$')
+EXTRA = ('nutriscore_grade', 'nova_group', 'additives_tags', 'ingredients_analysis_tags', 'labels_tags', 'categories_tags')
 
 
 def code_of(s):
@@ -30,6 +37,33 @@ def tags(row, *names):
         if v:
             return [t.strip() for t in v.split(',') if ':' in t]
     return []
+
+
+def listed(row, name, keep):
+    have = {t.strip() for t in (row.get(name) or '').split(',')}
+    return [t for t in keep if t in have]
+
+
+def extra(row):
+    """Оценки, добавки и отметки — только известные значения."""
+    p = {}
+    score = (row.get('nutriscore_grade') or '').strip().lower()
+    if score in ('a', 'b', 'c', 'd', 'e'):
+        p['nutriscore_grade'] = score
+    try:
+        nova = int(float(row.get('nova_group') or ''))
+    except (ValueError, OverflowError):
+        nova = 0
+    if 1 <= nova <= 4:
+        p['nova_group'] = nova
+    add = [t.strip() for t in (row.get('additives_tags') or '').split(',') if ADDITIVE.match(t.strip())]
+    if add:
+        p['additives_tags'] = add[:30]
+    for name, keep in (('ingredients_analysis_tags', ANALYSIS), ('labels_tags', ORGANIC), ('categories_tags', DRINKS)):
+        v = listed(row, name, keep)
+        if v:
+            p[name] = v
+    return p
 
 
 def record(row):
@@ -51,7 +85,7 @@ def record(row):
         except ValueError:
             continue
         if 0 <= x < 100000:
-            n[k] = round(x, 2)
+            n[k] = round(x, 3 if k == 'salt_100g' else 2)
     a, t = tags(row, 'allergens_tags', 'allergens'), tags(row, 'traces_tags', 'traces')
     if not (p.get('product_name') or p.get('generic_name')):
         return None
@@ -63,6 +97,7 @@ def record(row):
         p['allergens_tags'] = a
     if t:
         p['traces_tags'] = t
+    p.update(extra(row))
     return p
 
 
@@ -107,7 +142,7 @@ def main(argv, lines):
     for need in ('code', 'product_name', 'countries_tags', 'ingredients_text'):
         if need not in header:
             sys.exit('нет столбца ' + need)
-    used = TEXT + NUMBERS + ('allergens', 'allergens_tags', 'traces', 'traces_tags', 'code', 'countries_tags')
+    used = TEXT + NUMBERS + EXTRA + ('allergens', 'allergens_tags', 'traces', 'traces_tags', 'code', 'countries_tags')
     print('нет столбцов:', [k for k in used if k not in header])
     packs = {c: {} for c in wanted}
     seen = {c: {'всего': 0, 'с составом': 0, 'с калориями': 0, 'с аллергенами или следами': 0} for c in wanted}

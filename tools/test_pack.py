@@ -56,4 +56,12 @@ with tempfile.TemporaryDirectory() as t:
     b.write(p, {}, many)
     meta, items, blocks = read(p)
     assert meta['count'] == len(items) == 2000 and blocks > 1
+e = b.record({'product_name': 'E', 'ingredients_text': 'x', 'nutriscore_grade': 'D', 'nova_group': '4.0', 'salt_100g': '0.0047',
+              'additives_tags': 'en:e330,en:e150d,fr:x', 'ingredients_analysis_tags': 'en:palm-oil,en:maybe-vegan,en:vegetarian',
+              'labels_tags': 'en:organic,en:fair-trade', 'categories_tags': 'en:plant-based-foods,en:beverages'})
+assert e['nutriscore_grade'] == 'd' and e['nova_group'] == 4 and e['nutriments'] == {'salt_100g': 0.005}
+assert e['additives_tags'] == ['en:e330', 'en:e150d'] and e['ingredients_analysis_tags'] == ['en:vegetarian', 'en:palm-oil']
+assert e['labels_tags'] == ['en:organic'] and e['categories_tags'] == ['en:beverages']
+none = b.record({'product_name': 'N', 'ingredients_text': 'x', 'nutriscore_grade': 'unknown', 'nova_group': '', 'labels_tags': 'en:x'})
+assert set(none) == {'product_name', 'ingredients_text'}
 print('PASS: pack builder')

@@ -3,7 +3,9 @@
 Наборы товаров по странам для приложения **EkoScan ORO** (поиск по штрихкоду без интернета).
 Country product sets for the **EkoScan ORO** app (offline barcode lookup).
 
-Файлы лежат в разделе [Releases](../../releases/latest): `de.orpk` (Германия), `hr.orpk` (Хорватия), `ru.orpk` (Россия).
+Файлы лежат в разделе [Releases](../../releases/latest): `de.orpk` (Германия), `at.orpk` (Австрия), `ch.orpk` (Швейцария), `fr.orpk` (Франция), `it.orpk` (Италия),
+`es.orpk` (Испания), `pl.orpk` (Польша), `ua.orpk` (Украина), `ru.orpk` (Россия), `hr.orpk` (Хорватия), `tr.orpk` (Турция),
+`gb.orpk` (Великобритания).
 
 ## Источник и лицензия / Source and licence
 
@@ -16,7 +18,7 @@ Data: [Open Food Facts](https://world.openfoodfacts.org) contributors, ODbL 1.0 
 The sets published here are a derived database and are available under the same ODbL 1.0.
 
 Что изменено: отобраны товары одной страны, оставлены штрихкод, название, марка, количество, состав, аллергены,
-следы и несколько значений пищевой ценности. Формат описан в `tools/build_pack.py`.
+следы, значения пищевой ценности, Nutri-Score, NOVA, добавки и отметки (веган, пальмовое масло, био). Формат описан в `tools/build_pack.py`.
 
 Данные вносят добровольцы: они могут быть неполными или ошибочными. Проверяйте упаковку, особенно при аллергии.
 The data is crowd-sourced and may be incomplete or wrong. Always check the package, especially if you have allergies.

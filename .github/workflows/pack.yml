@@ -13,24 +13,26 @@ concurrency:
 jobs:
   pack:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - name: Проверка программы
         run: python3 -B tools/test_pack.py
-      - name: Наборы Германии, Хорватии и России
+      - name: Наборы стран
         run: |
           set -o pipefail
           curl -sSfL --retry 3 -A 'EkoScanORO-pack/1.0 (https://github.com/rudenko7tel-gif/EkoScan-packs)' \
             https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz \
-            | gzip -dc | python3 -B tools/build_pack.py out ru=en:russia de=en:germany hr=en:croatia
+            | gzip -dc | python3 -B tools/build_pack.py out ru=en:russia de=en:germany hr=en:croatia at=en:austria ch=en:switzerland \
+              fr=en:france it=en:italy es=en:spain pl=en:poland ua=en:ukraine tr=en:turkey gb=en:united-kingdom
       - name: Не публиковать неполные файлы
         run: |
           python3 - <<'PY'
           import json, struct
-          for c, least in (('de', 150000), ('hr', 4000), ('ru', 10000)):
+          for c, least in (('de', 150000), ('hr', 4000), ('ru', 10000), ('at', 5000), ('ch', 10000), ('fr', 300000),
+                           ('it', 30000), ('es', 50000), ('pl', 3000), ('ua', 500), ('tr', 500), ('gb', 20000)):
               with open('out/%s.orpk' % c, 'rb') as f:
                   assert f.read(8) == b'ORPK' + struct.pack('>i', 1)
                   meta = json.loads(f.read(struct.unpack('>i', f.read(4))[0]))
@@ -44,7 +46,7 @@ jobs:
             --notes "Данные: Open Food Facts, лицензия ODbL 1.0. Подробности — в README."
       - name: Адреса, по которым качает приложение, отдают те же файлы
         run: |
-          for f in de.orpk hr.orpk ru.orpk index.json; do
+          for f in $(cd out && ls *.orpk index.json); do
             curl -sSfL --retry 5 --retry-delay 5 --retry-all-errors -o "$f.check" \
               "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/$f"
             cmp "$f.check" "out/$f"
