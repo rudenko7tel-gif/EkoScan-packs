@@ -130,12 +130,13 @@ def main(argv, lines):
             seen[c]['с калориями'] += any(k.startswith('energy') for k in p.get('nutriments', {}))
             seen[c]['с аллергенами или следами'] += 'allergens_tags' in p or 'traces_tags' in p
     os.makedirs(out, exist_ok=True)
-    today = datetime.date.today().isoformat()
+    built = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    today = built[:10]
     index = {}
     for c in wanted:
-        meta = {'country': c, 'date': today, 'source': 'Open Food Facts', 'license': 'ODbL 1.0'}
+        meta = {'country': c, 'date': today, 'built': built, 'source': 'Open Food Facts', 'license': 'ODbL 1.0'}
         size = write(os.path.join(out, c + '.orpk'), meta, packs[c])
-        index[c] = {'date': today, 'count': len(packs[c]), 'size': size}
+        index[c] = {'date': today, 'built': built, 'count': len(packs[c]), 'size': size}
         print(c, 'в наборе %d, файл %.1f МБ;' % (len(packs[c]), size / 1e6), seen[c])
         for code in sorted(packs[c])[len(packs[c]) // 2:][:2]:
             print('  пример', code, packs[c][code][:400])
