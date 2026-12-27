@@ -26,13 +26,15 @@ jobs:
           curl -sSfL --retry 3 -A 'EkoScanORO-pack/1.0 (https://github.com/rudenko7tel-gif/EkoScan-packs)' \
             https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz \
             | gzip -dc | python3 -B tools/build_pack.py out ru=en:russia de=en:germany hr=en:croatia at=en:austria ch=en:switzerland \
-              fr=en:france it=en:italy es=en:spain pl=en:poland ua=en:ukraine tr=en:turkey gb=en:united-kingdom
+              fr=en:france it=en:italy es=en:spain pl=en:poland ua=en:ukraine tr=en:turkey gb=en:united-kingdom \
+              pt=en:portugal br=en:brazil jp=en:japan id=en:indonesia kr=en:south-korea tw=en:taiwan cn=en:china
       - name: Не публиковать неполные файлы
         run: |
           python3 - <<'PY'
           import json, struct
           for c, least in (('de', 150000), ('hr', 4000), ('ru', 10000), ('at', 5000), ('ch', 10000), ('fr', 300000),
-                           ('it', 30000), ('es', 50000), ('pl', 3000), ('ua', 500), ('tr', 500), ('gb', 20000)):
+                           ('it', 30000), ('es', 50000), ('pl', 3000), ('ua', 500), ('tr', 500), ('gb', 20000),
+                           ('pt', 3000), ('br', 5000), ('jp', 3000), ('id', 500), ('kr', 200), ('tw', 200), ('cn', 100)):
               with open('out/%s.orpk' % c, 'rb') as f:
                   assert f.read(8) == b'ORPK' + struct.pack('>i', 1)
                   meta = json.loads(f.read(struct.unpack('>i', f.read(4))[0]))

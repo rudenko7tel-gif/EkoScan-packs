@@ -64,4 +64,6 @@ assert e['additives_tags'] == ['en:e330', 'en:e150d'] and e['ingredients_analysi
 assert e['labels_tags'] == ['en:organic'] and e['categories_tags'] == ['en:beverages']
 none = b.record({'product_name': 'N', 'ingredients_text': 'x', 'nutriscore_grade': 'unknown', 'nova_group': '', 'labels_tags': 'en:x'})
 assert set(none) == {'product_name', 'ingredients_text'}
+ent = b.record({'product_name': 'M&amp;M', 'ingredients_text': '&quot;Sucre&amp;quot; &#39;sel&#39;'})
+assert ent['product_name'] == 'M&M' and ent['ingredients_text'] == '"Sucre" \'sel\''
 print('PASS: pack builder')

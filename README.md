@@ -5,7 +5,9 @@ Country product sets for the **EkoScan ORO** app (offline barcode lookup).
 
 Файлы лежат в разделе [Releases](../../releases/latest): `de.orpk` (Германия), `at.orpk` (Австрия), `ch.orpk` (Швейцария), `fr.orpk` (Франция), `it.orpk` (Италия),
 `es.orpk` (Испания), `pl.orpk` (Польша), `ua.orpk` (Украина), `ru.orpk` (Россия), `hr.orpk` (Хорватия), `tr.orpk` (Турция),
-`gb.orpk` (Великобритания).
+`gb.orpk` (Великобритания),
+`pt.orpk` (Португалия), `br.orpk` (Бразилия), `jp.orpk` (Япония), `id.orpk` (Индонезия), `kr.orpk` (Южная Корея),
+`tw.orpk` (Тайвань), `cn.orpk` (Китай).
 
 ## Источник и лицензия / Source and licence
 

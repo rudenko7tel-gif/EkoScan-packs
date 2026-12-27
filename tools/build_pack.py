@@ -9,7 +9,7 @@
   блоки: zlib от строк «штрихкод<TAB>JSON товара\\n», по возрастанию штрихкода.
 Ключи JSON — те же, что в ответе базы по штрихкоду. Числа — big-endian.
 """
-import csv, datetime, json, os, re, struct, sys, zlib
+import csv, datetime, html, json, os, re, struct, sys, zlib
 
 MAGIC, VERSION, BLOCK = b'ORPK', 1, 64 * 1024
 MAX_TEXT, MAX_INGREDIENTS = 4000, 20000
@@ -70,7 +70,7 @@ def record(row):
     """Товар в виде ответа базы или None, если показать без интернета нечего."""
     p = {}
     for k in TEXT:
-        v = ' '.join((row.get(k) or '').split())
+        v = ' '.join(html.unescape(html.unescape(row.get(k) or '')).split())
         if k == 'ingredients_text':
             if len(v) > MAX_INGREDIENTS:   # обрезанный состав выглядел бы полным и терял аллергены: лучше без состава
                 v = ''
