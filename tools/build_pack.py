@@ -12,6 +12,7 @@
 import csv, datetime, json, os, struct, sys, zlib
 
 MAGIC, VERSION, BLOCK = b'ORPK', 1, 64 * 1024
+MAX_TEXT, MAX_INGREDIENTS = 4000, 20000
 TEXT = ('product_name', 'generic_name', 'brands', 'quantity', 'ingredients_text', 'nutrition_data_per')
 NUMBERS = ('energy-kcal_100g', 'energy-kj_100g', 'energy_100g', 'sugars_100g', 'fat_100g')
 
@@ -36,8 +37,13 @@ def record(row):
     p = {}
     for k in TEXT:
         v = ' '.join((row.get(k) or '').split())
+        if k == 'ingredients_text':
+            if len(v) > MAX_INGREDIENTS:   # обрезанный состав выглядел бы полным и терял аллергены: лучше без состава
+                v = ''
+        else:
+            v = v[:MAX_TEXT]
         if v:
-            p[k] = v[:4000]
+            p[k] = v
     n = {}
     for k in NUMBERS:
         try:

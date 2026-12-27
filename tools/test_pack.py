@@ -45,6 +45,11 @@ with tempfile.TemporaryDirectory() as t:
     assert k['allergens_tags'] == ['en:gluten'] and k['traces_tags'] == ['en:nuts', 'en:milk']
     assert k['nutriments'] == {'energy-kcal_100g': 480.0} and k['ingredients_text'] == 'Weizenmehl, Zucker'
     assert read(os.path.join(t, 'hr.orpk'))[0]['count'] == 1
+    long = 'water, ' * 700 + 'milk'   # длиннее 4000 знаков: конец состава не теряется
+    assert b.record({'product_name': 'L', 'ingredients_text': long})['ingredients_text'] == long
+    huge = b.record({'product_name': 'H', 'ingredients_text': 'x' * 30000, 'allergens': 'en:milk'})
+    assert 'ingredients_text' not in huge and huge['allergens_tags'] == ['en:milk']
+    assert b.record({'product_name': 'H', 'ingredients_text': 'x' * 30000}) is None
     many = {4000000000000 + i: json.dumps({'product_name': 'x' * 200}) for i in range(2000)}
     p = os.path.join(t, 'big.orpk')
     b.write(p, {}, many)
