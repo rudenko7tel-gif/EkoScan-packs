@@ -125,12 +125,18 @@ def main(argv, lines):
             seen[c]['с аллергенами или следами'] += 'allergens_tags' in p or 'traces_tags' in p
     os.makedirs(out, exist_ok=True)
     today = datetime.date.today().isoformat()
+    index = {}
     for c in wanted:
         meta = {'country': c, 'date': today, 'source': 'Open Food Facts', 'license': 'ODbL 1.0'}
         size = write(os.path.join(out, c + '.orpk'), meta, packs[c])
+        index[c] = {'date': today, 'count': len(packs[c]), 'size': size}
         print(c, 'в наборе %d, файл %.1f МБ;' % (len(packs[c]), size / 1e6), seen[c])
         for code in sorted(packs[c])[len(packs[c]) // 2:][:2]:
             print('  пример', code, packs[c][code][:400])
+
+    # по этому списку приложение видит, есть ли обновление (не скачивая сами наборы)
+    with open(os.path.join(out, 'index.json'), 'w', encoding='utf-8') as f:
+        json.dump({'format': VERSION, 'packs': index}, f, sort_keys=True)
 
 
 if __name__ == '__main__':

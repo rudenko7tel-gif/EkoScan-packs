@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths: ['tools/**', '.github/workflows/pack.yml']
   workflow_dispatch:
+  schedule:
+    - cron: '23 3 1 * *'   # раз в месяц, 1-го числа (решение 27.12.2026)
 permissions:
   contents: write
 concurrency:
@@ -37,13 +39,21 @@ jobs:
           PY
       - name: Выпуск
         run: |
-          gh release create "packs-$(date -u +%F)-$GITHUB_RUN_NUMBER" out/*.orpk --latest \
+          gh release create "packs-$(date -u +%F)-$GITHUB_RUN_NUMBER" out/*.orpk out/index.json --latest \
             --title "Наборы от $(date -u +%d.%m.%Y)" \
             --notes "Данные: Open Food Facts, лицензия ODbL 1.0. Подробности — в README."
       - name: Адреса, по которым качает приложение, отдают те же файлы
         run: |
-          for c in de hr ru; do
-            curl -sSfL --retry 5 --retry-delay 5 --retry-all-errors -o "$c.check" \
-              "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/$c.orpk"
-            cmp "$c.check" "out/$c.orpk"
+          for f in de.orpk hr.orpk ru.orpk index.json; do
+            curl -sSfL --retry 5 --retry-delay 5 --retry-all-errors -o "$f.check" \
+              "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/$f"
+            cmp "$f.check" "out/$f"
           done
+      - name: Записать список дат в репозиторий (без записей GitHub отключает расписание через 60 дней)
+        run: |
+          cp out/index.json index.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.json
+          git diff --cached --quiet || git commit -qm "Наборы от $(date -u +%d.%m.%Y)"
+          git push -q
